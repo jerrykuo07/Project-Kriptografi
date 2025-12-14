@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Kriptografi Matriks (Hill Cipher 2x2)</title>
+    <link rel="stylesheet" href="style.css"> 
+
+    <script type="text/x-mathjax-config">
+        MathJax.Hub.Config({
+            tex2jax: {
+                inlineMath: [['$','$'], ['\\(','\\)']]
+            }
+        });
+    </script>
+    
+    <script type="text/javascript" 
+        src="https://cdn.jsdelivr.net/npm/mathjax@2/MathJax.js?config=TeX-AMS-MML_HTMLorMML">
+    </script>
+
+</head>
+<body>
+    <button id="themeToggle" class="theme-toggle" aria-label="Toggle theme">
+        <svg class="sun-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="3"/>
+            <line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/>
+            <line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+        </svg>
+        <svg class="moon-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+    </button>
+    
+    <div class="container">
+        <div class="header">
+            <div class="icon-wrapper">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="7" height="7"/>
+                    <rect x="14" y="3" width="7" height="7"/>
+                    <rect x="14" y="14" width="7" height="7"/>
+                    <rect x="3" y="14" width="7" height="7"/>
+                </svg>
+            </div>
+            <h1>Hill Cipher 2x2</h1>
+            <p class="subtitle">Kriptografi Matriks Modern</p>
+        </div>
+        
+        <div class="input-section">
+            <div class="input-group">
+                <label for="plaintext">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <line x1="16" y1="13" x2="8" y2="13"/>
+                        <line x1="16" y1="17" x2="8" y2="17"/>
+                        <polyline points="10 9 9 9 8 9"/>
+                    </svg>
+                    Plaintext (Teks Asli)
+                </label>
+                <textarea id="plaintext" rows="4" placeholder="Masukkan teks yang ingin dienkripsi..."></textarea>
+            </div>
+
+            <div class="key-section">
+                <h3>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/>
+                    </svg>
+                    Kunci Matriks 2×2
+                </h3>
+                <div class="matrix-input">
+                    <div class="matrix-bracket">[</div>
+                    <div class="matrix-grid">
+                        <input type="number" id="k11" value="3" min="0" max="25">
+                        <input type="number" id="k12" value="3" min="0" max="25">
+                        <input type="number" id="k21" value="2" min="0" max="25">
+                        <input type="number" id="k22" value="5" min="0" max="25">
+                    </div>
+                    <div class="matrix-bracket">]</div>
+                </div>
+                <button id="validateKey" class="btn-secondary">Validasi Kunci</button>
+                <div id="keyStatus" class="status-message"></div>
+            </div>
+
+            <div class="button-group">
+                <button id="encryptBtn" class="btn-primary">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                    Enkripsi
+                </button>
+                <button id="decryptBtn" class="btn-primary">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                        <path d="M7 11V7a5 5 0 0 1 9.9-1"/>
+                    </svg>
+                    Dekripsi
+                </button>
+            </div>
+        </div>
+
+        <div class="output-section">
+            <div class="output-group">
+                <label>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                    </svg>
+                    Hasil
+                </label>
+                <textarea id="output" rows="4" readonly placeholder="Hasil akan muncul di sini..."></textarea>
+                <button id="copyBtn" class="btn-secondary">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                    </svg>
+                    Salin Hasil
+                </button>
+            </div>
+        </div>
+
+        <div class="steps-section" id="stepsSection" style="display: none;">
+            <h3>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="8" y1="6" x2="21" y2="6"/>
+                    <line x1="8" y1="12" x2="21" y2="12"/>
+                    <line x1="8" y1="18" x2="21" y2="18"/>
+                    <line x1="3" y1="6" x2="3.01" y2="6"/>
+                    <line x1="3" y1="12" x2="3.01" y2="12"/>
+                    <line x1="3" y1="18" x2="3.01" y2="18"/>
+                </svg>
+                Langkah-langkah Proses
+            </h3>
+            <div id="stepsContent"></div>
+        </div>
+
+        <div class="info-section">
+            <h3>Tentang Hill Cipher 2×2</h3>
+            <p>Hill Cipher adalah teknik kriptografi polialphabetik yang menggunakan aljabar linear. Pada implementasi 2×2, setiap pasangan karakter dienkripsi menggunakan perkalian matriks.</p>
+            
+            <div class="formula-box">
+                <h4>Rumus Enkripsi:</h4>
+                <p>$C = K \times P \mod 26$</p>
+                <p class="formula-desc">Di mana K adalah matriks kunci, P adalah vektor plaintext, dan C adalah ciphertext.</p>
+            </div>
+
+            <div class="formula-box">
+                <h4>Rumus Dekripsi:</h4>
+                <p>$P = K^{-1} \times C \mod 26$</p>
+                <p class="formula-desc">Menggunakan invers matriks kunci untuk mendekripsi.</p>
+            </div>
+
+            <div class="note">
+                <strong>Catatan:</strong> Matriks kunci harus memiliki determinan yang relatif prima dengan 26 (gcd(det, 26) = 1) agar dapat diinversi.
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
